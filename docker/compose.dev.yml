@@ -1,0 +1,55 @@
+
+version: "3.8"
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: authdb
+    ports:
+      - "5433:5432"     # host:container -> avoids host 5432 conflicts
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # optional: start auth as a container
+  # auth-netcore:
+  #   build:
+  #     context: ./microservices/auth-netcore
+  #     dockerfile: Dockerfile
+  #   environment:
+  #     - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=authdb;Username=postgres;Password=postgres
+  #     - Jwt__Key=DevSecretKey_ChangeMe
+  #     - Jwt__Issuer=auth-api
+  #     - Jwt__Audience=auth-ui
+  #     - Seed__AdminEmail=admin@example.com
+  #     - Seed__AdminPassword=Admin@123456
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   ports:
+  #     - "5000:80"
+  #   restart: on-failure
+
+volumes:
+  pgdata:
+
+# Notes:
+# Inside the compose network, services use Host=postgres;Port=5432.
+# From your host machine (VS Code / dotnet run), use Host=localhost;Port=5433.
+# You may prefer running auth-netcore with dotnet run for debugging; in that case keep auth-netcore in compose commented out.

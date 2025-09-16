@@ -1,0 +1,1 @@
+-- SQL init script for Postgres

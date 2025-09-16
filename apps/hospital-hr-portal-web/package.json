@@ -1,0 +1,6 @@
+{
+  "name": "hospital-hr-portal-web",
+  "scripts": {
+    "dev": "next dev"
+  }
+}

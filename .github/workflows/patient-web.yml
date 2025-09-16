@@ -1,0 +1,63 @@
+name: Patient Web CI
+
+on:
+	push:
+		paths:
+			- 'apps/patient-portal-web/**'
+			- '.github/workflows/patient-web.yml'
+	pull_request:
+		paths:
+			- 'apps/patient-portal-web/**'
+
+permissions:
+	contents: read
+
+jobs:
+	setup:
+		runs-on: ubuntu-latest
+		outputs:
+			cache-hit: ${{ steps.cache.outputs.cache-hit }}
+		steps:
+			- name: Checkout
+				uses: actions/checkout@v4
+
+			- name: Setup Node
+				uses: actions/setup-node@v4
+				with:
+					node-version: '20'
+					cache: 'pnpm'
+
+			- name: Install pnpm
+				run: npm i -g pnpm
+
+			- name: pnpm install
+				run: pnpm -w install
+
+			- name: Cache turbo
+				id: cache
+				uses: actions/cache@v4
+				with:
+					path: .turbo
+					key: ${{ runner.os }}-turbo-${{ hashFiles('**/package-lock.json', '**/pnpm-lock.yaml') }}
+					restore-keys: |
+						${{ runner.os }}-turbo-
+
+	lint-and-test:
+		needs: setup
+		runs-on: ubuntu-latest
+		steps:
+			- uses: actions/checkout@v4
+			- name: Setup Node
+				uses: actions/setup-node@v4
+				with:
+					node-version: '20'
+			- name: Install pnpm
+				run: npm i -g pnpm
+			- name: Install
+				run: pnpm -w install
+			- name: Run lint
+				run: pnpm -w run lint --filter ./apps/patient-portal-web...
+			- name: Run tests
+				run: pnpm -w run test --filter ./apps/patient-portal-web...
+			- name: Build
+				run: pnpm -w run build --filter ./apps/patient-portal-web...

@@ -1,0 +1,52 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Compose: Up (infra)",
+			"type": "shell",
+			"command": "docker compose -f docker/compose.dev.yml --env-file .env.dev up -d postgres redis",
+			"group": "build",
+			"problemMatcher": []
+		},
+		{
+			"label": "Auth: Run (dotnet)",
+			"type": "shell",
+			"command": "cd microservices/auth-netcore/src/AuthNetcore.API; dotnet watch run",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Functions: Start local (func)",
+			"type": "shell",
+			"command": "cd microservices/patient-functions; func start --cors *",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Dev: Start all frontends & functions",
+			"type": "shell",
+			"command": "pnpm -w install && pnpm run dev",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "EF Core Migrations: InitialCreate & Update",
+			"type": "shell",
+			"command": "dotnet tool install --global dotnet-ef; cd microservices/auth-netcore/src/AuthNetcore.API; dotnet ef migrations add InitialCreate; dotnet ef database update; dotnet ef migrations script -o init.sql",
+			"group": "build"
+		},
+		{
+			"label": "Stop All Services",
+			"type": "shell",
+			"command": "docker compose -f docker/compose.dev.yml --env-file .env.dev down; pnpm -w exec kill-port 3000 7071; taskkill /IM dotnet.exe /F",
+			"problemMatcher": []
+		},
+		{
+			"label": "Start All Services",
+			"type": "shell",
+			"command": "taskkill /IM dotnet.exe /F; pnpm -w exec kill-port 3000 7071; docker compose -f docker/compose.dev.yml --env-file .env.dev down; docker compose -f docker/compose.dev.yml --env-file .env.dev up -d postgres redis; pnpm -w install; pnpm run dev; cd microservices/auth-netcore/src/AuthNetcore.API; dotnet watch run; cd ../../../patient-functions; func start --cors *",
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

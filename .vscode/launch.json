@@ -1,0 +1,46 @@
+{
+	"version": "0.2.0",
+	"compounds": [
+		{
+			"name": "Start: Infra + Auth + Frontends + Functions",
+			"configurations": [
+				"Docker: Compose Up",
+				"Auth: .NET Launch (watch)",
+				"Frontend: Launch (pnpm dev)",
+				"Functions: Attach (Local func)"
+			]
+		}
+	],
+	"configurations": [
+		{
+			"name": "Docker: Compose Up",
+			"type": "node-terminal",
+			"request": "launch",
+			"command": "docker compose -f docker/compose.dev.yml --env-file .env.dev up -d postgres redis"
+		},
+		{
+			"name": "Auth: .NET Launch (watch)",
+			"type": "coreclr",
+			"request": "launch",
+			"preLaunchTask": "Migrate: Auth (EF)",
+			"program": "${workspaceFolder}/microservices/auth-netcore/src/AuthNetcore.API/bin/Debug/net8.0/AuthNetcore.API.dll",
+			"cwd": "${workspaceFolder}/microservices/auth-netcore/src/AuthNetcore.API",
+			"args": [],
+			"stopAtEntry": false,
+			"console": "internalConsole",
+			"internalConsoleOptions": "openOnSessionStart"
+		},
+		{
+			"name": "Frontend: Launch (pnpm dev)",
+			"type": "node-terminal",
+			"request": "launch",
+			"command": "pnpm -w install && pnpm run dev"
+		},
+		{
+			"name": "Functions: Attach (Local func)",
+			"type": "node-terminal",
+			"request": "launch",
+			"command": "cd microservices/patient-functions && func start --port 7071"
+		}
+	]
+}

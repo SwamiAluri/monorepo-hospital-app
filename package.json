@@ -1,0 +1,25 @@
+{
+  "name": "eye-hospital-management-system",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@8.10.0",
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "bootstrap": "pnpm -w install",
+    "clean": "rimraf node_modules **/.turbo .turbo && pnpm -w install",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "eslint": "latest",
+    "pnpm": "latest",
+    "prettier": "latest",
+    "rimraf": "latest",
+    "turbo": "latest",
+    "typescript": "latest"
+  },
+  "dependencies": {
+    "kill-port": "^2.0.1"
+  }
+}

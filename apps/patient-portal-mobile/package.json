@@ -1,0 +1,6 @@
+{
+  "name": "patient-portal-mobile",
+  "scripts": {
+    "dev": "expo start"
+  }
+}
